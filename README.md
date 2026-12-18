@@ -4,7 +4,7 @@ Created by **Shahab Younas** ([@shahabyounas](https://github.com/shahabyounas)).
 
 A dashboard for your Mac that shows memory, CPU, devices and every AI coding agent running on it (Claude Code, Codex, Aider, Ollama and others). Watch your agents as robots in the **Agent playground**, see which ones are working, and open the dashboard in the app window or in your web browser.
 
-Everything stays on your Mac. There is no account, no telemetry and no cloud service, and it does not need administrator rights.
+System Viewer is **free and open source** under the [MIT License](LICENSE): anyone can use it, change it and share it. Everything stays on your Mac. There is no account, no telemetry and no cloud service, and it does not need administrator rights.
 
 ## Quick start
 
@@ -188,6 +188,10 @@ System Viewer was created by **Shahab Younas**.
 
 - GitHub: [@shahabyounas](https://github.com/shahabyounas)
 - Questions, bugs and ideas: [open an issue](https://github.com/shahabyounas/systemviewer/issues)
+
+## Contributing
+
+Contributions are welcome. Open an [issue](https://github.com/shahabyounas/systemviewer/issues) to report a bug or suggest an idea, or fork the repository and send a pull request. Before sending one, run `make test` and check that it passes.
 
 ## License
 
