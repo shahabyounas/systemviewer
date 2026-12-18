@@ -1,6 +1,70 @@
 # System Viewer
 
-A local Mac dashboard with read-only process monitoring and an interactive agent playground. Double-click **dist/System Viewer.app**, or open it in your web browser (see [Use it in a web browser](#use-it-in-a-web-browser)). The built app runs on Apple silicon and only needs macOS 13 or later. It uses the system WebKit and does not require a web server, an account, or administrator privileges.
+A dashboard for your Mac that shows memory, CPU, devices and every AI coding agent running on it (Claude Code, Codex, Aider, Ollama and others). Watch your agents as robots in the **Agent playground**, see which ones are working, and open the dashboard in the app window or in your web browser.
+
+Everything stays on your Mac. There is no account, no telemetry and no cloud service, and it does not need administrator rights.
+
+## Quick start
+
+### 1. Install the tools (once)
+
+You need a Mac with **Apple silicon** (M1 or later) and **macOS 13** or later.
+
+```sh
+xcode-select --install                                           # Apple's command-line tools
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust, from rustup.rs
+```
+
+Open a new Terminal window after installing Rust.
+
+### 2. Get the code
+
+```sh
+git clone https://github.com/shahabyounas/systemviewer.git
+cd systemviewer
+```
+
+### 3. Start it
+
+**In your web browser:**
+
+```sh
+make browser
+```
+
+This builds the app and opens the dashboard in your default browser. The first build takes a minute or two. Leave Terminal open while you use the page, and press **Ctrl-C** to stop.
+
+**As a Mac app:**
+
+```sh
+make run
+```
+
+This opens the System Viewer window. Click **Open in browser** in its toolbar to see the same dashboard in your browser too. The built app is at `dist/System Viewer.app`; you can drag it to your Applications folder.
+
+### 4. Use it
+
+| Tab | What you see |
+| --- | --- |
+| **Overview** | Memory, CPU, the apps using them most, and health warnings with steps to fix them. |
+| **Devices** | Graphics, storage, network, displays, Bluetooth and battery. |
+| **AI Activity** | Every AI agent and local model running, how busy it is and who it talks to. Click **Playground** to watch them. |
+
+In the **Agent playground**:
+
+- **My agents** shows your real running agents as robots. Choose how many to show (5 to 100); the most active come first. Purple robots are working, blue ones worked recently, grey ones are idle. Click a robot to see what it is doing, double-click it for detail.
+- **Simulation** lets you try 5 to 100 pretend agents in scenarios such as Team job or One approver, to see how agents queue, wait and recover from failures. Nothing real runs.
+- **Guided demo** walks through how a request moves between agents, step by step.
+- **Local AI** sends a note to a model running in [Ollama](https://ollama.com) on your Mac, if you have it.
+
+No agents running? Start one (for example `claude` in another Terminal) and it appears within a few seconds.
+
+### Troubleshooting
+
+- **"This browser session has expired"**: the app was restarted. Run `make browser` again, or click **Open in browser** in the app, and use the new tab.
+- **"System Viewer is not running"**: start it again with `make browser` or `make run`.
+- **macOS asks whether System Viewer may accept incoming connections**: choose Deny. Your browser still connects, because everything runs on this Mac.
+- **`cargo: command not found`**: open a new Terminal window after installing Rust, or run `source "$HOME/.cargo/env"`.
 
 ## Explore the Mac
 
@@ -96,18 +160,7 @@ Browser access is for the person using this Mac. Each person who wants to see th
 
 ## Build and check
 
-### Start from the source code
-
-You need a Mac with Apple silicon running macOS 13 or later, Apple's command-line tools (`xcode-select --install`) and Rust (install it from [rustup.rs](https://rustup.rs)). The first build downloads a few Rust packages.
-
-```sh
-cd systemviewer
-make browser     # build, then open the dashboard in your default browser
-```
-
-`make browser` keeps running in Terminal while you use the page. Press Ctrl-C to stop it. To use the app window instead, run `make run`. If the browser shows that the session has expired, run the command again and use the new page it opens.
-
-Use Xcode command-line tools and a current stable Rust toolchain. Node.js 18 or later is used only for the JavaScript tests. Quit the app before replacing its bundle.
+See [Quick start](#quick-start) for setup. Use Xcode command-line tools and a current stable Rust toolchain. Node.js 18 or later is used only for the JavaScript tests. Quit the app before replacing its bundle.
 
 ```sh
 make run
