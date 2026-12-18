@@ -1,5 +1,7 @@
 # System Viewer
 
+Created by **Shahab Younas** ([@shahabyounas](https://github.com/shahabyounas)).
+
 A dashboard for your Mac that shows memory, CPU, devices and every AI coding agent running on it (Claude Code, Codex, Aider, Ollama and others). Watch your agents as robots in the **Agent playground**, see which ones are working, and open the dashboard in the app window or in your web browser.
 
 Everything stays on your Mac. There is no account, no telemetry and no cloud service, and it does not need administrator rights.
@@ -179,3 +181,10 @@ make test
 - `ui/` contains plain JavaScript, CSS and SVG. `devices.js` computes per-device rates, `health.js` evaluates the checks and `guidance.js` displays advice and investigation shortcuts. Chart history stays in memory for up to one minute. The app has no metrics server or telemetry upload.
 
 This version monitors one Mac. A future multi-machine version could reuse the Rust sampler, add a host ID and timestamp, and send aggregate metrics to an authenticated collector. Keep process names local unless detailed remote inspection is explicitly needed.
+
+## Author
+
+System Viewer was created by **Shahab Younas**.
+
+- GitHub: [@shahabyounas](https://github.com/shahabyounas)
+- Questions, bugs and ideas: [open an issue](https://github.com/shahabyounas/systemviewer/issues)
