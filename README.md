@@ -188,3 +188,7 @@ System Viewer was created by **Shahab Younas**.
 
 - GitHub: [@shahabyounas](https://github.com/shahabyounas)
 - Questions, bugs and ideas: [open an issue](https://github.com/shahabyounas/systemviewer/issues)
+
+## License
+
+System Viewer is released under the [MIT License](LICENSE). You may use, copy, change and share it, including in commercial work, as long as you keep the copyright and license notice.
