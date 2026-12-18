@@ -1,0 +1,216 @@
+.primary-action, .lab-head .outline, .lab-bar .outline, .agent-extra .outline {
+  display: inline-flex; justify-content: center; gap: 7px; font-size: 13px;
+  padding: 0 12px; height: 32px; border-radius: 8px; white-space: nowrap;
+}
+.primary-action { color: #fff; background: var(--primary); box-shadow: inset 0 0 0 1px #4933ad16 }
+.primary-action:hover { background: #5534d5 }
+.primary-action:disabled, .lab-bar button:disabled { opacity: .5; cursor: default }
+.ai-panel .device-controls button { white-space: nowrap }
+.ai-panel .device-controls .search { width: clamp(110px,14vw,184px) }
+.ai-group[data-kind=agent] .identity small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.agent-extra, .agent-origin { display: flex; align-items: center; gap: 12px; font-size: 12px }
+.agent-extra { font-weight: 550; padding: 6px 0 }
+.agent-extra span+span { border-left: 1px solid #dce0eb; padding-left: 12px; color: var(--secondary) }
+.agent-extra .outline { margin-left: auto; color: var(--primary); background: white; height: 28px; font-size: 12px }
+.agent-origin { display: grid; gap: 5px; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; color: var(--secondary); padding-block: 2px 8px }
+.remove-tag { color: #a74350; white-space: nowrap }
+#track-dialog { width: 426px }
+#track-dialog p { font-size: 13px; color: var(--secondary); line-height: 1.5 }
+#track-dialog input, #track-pid, #sim-note {
+  min-width: 0; color: var(--ink); border: 1px solid #dfe1eb; padding: 7px 10px;
+  border-radius: 8px; font-size: 13px; -webkit-user-select: text;
+}
+#track-dialog input, #track-pid { display: block; width: 100%; margin: 12px 0 }
+#track-pid { height: 136px; padding: 5px }
+#track-pid option { padding: 4px 5px }
+#track-message { font-size: 12px; color: var(--secondary) }
+#track-dialog input:focus, #track-pid:focus, #sim-note:focus { border-color: var(--purple); box-shadow: 0 0 0 2px #6545e81e }
+#ai-view.playing { display: flex; flex-direction: column }
+.playing > .ai-overview, .playing > .ai-panel { display: none }
+#playground { display: flex; flex: 1; flex-direction: column; min-height: 0; font-size: 13px }
+#lab-scroll { overflow: auto; min-height: 0; overscroll-behavior: contain }
+.lab-head, .lab-bar, .sim-options { display: flex; gap: 10px; align-items: center; padding: 0 var(--inset) }
+.lab-head { border-bottom: 1px solid var(--line); min-height: 60px; gap: 16px }
+.lab-head h2 { font-size: 17px }
+#lab-close i { transform: rotate(180deg); width: 14px }
+.lab-bar { min-height: 55px; flex-wrap: wrap; row-gap: 8px; padding-block: 8px }
+.lab-bar small, .sim-options small { color: var(--secondary); font-size: 12px }
+.lab-bar .select-wrap { padding: 0 }
+#lab-agent { max-width: 250px }
+#lab-status { color: #48526b; font-weight: 540; font-size: 12.5px }
+#sim-note { flex: 1 }
+.sim-options { gap: 16px; font-size: 12.5px; padding-bottom: 14px }
+.sim-options label { gap: 6px; cursor: pointer }
+.sim-options input { appearance: checkbox; -webkit-appearance: checkbox; width: 14px; height: 14px; accent-color: var(--primary); cursor: pointer }
+#lab-graph {
+  position: relative; height: clamp(218px,29vh,286px); margin: 0 var(--inset);
+  border: 1px solid #e4e6f1; background-color: #f8f9fd;
+  background-image: radial-gradient(#dfe2ef .85px,transparent 1px); background-size: 16px 16px; border-radius: 13px;
+}
+#lab-graph > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
+#lab-edges path { fill: none; stroke-width: 2 }
+#lab-edges .edge { stroke: transparent }
+#lab-edges .edge.lit { stroke: #cfc7f6 }
+#lab-edges .edge.peer.lit { stroke: #479882 }
+#lab-edges .edge.net.lit { stroke: #588fec }
+#lab-edges .route { stroke: var(--primary); stroke-width: 2.4; stroke-dasharray: 6 5; animation: route .8s linear infinite }
+#lab-edges marker path { fill: var(--primary); stroke: none }
+@keyframes route { to {stroke-dashoffset:-22} }
+.lab-node {
+  --ink-node: #6852d6; --base-node: #f0ecff; position: absolute; top: 50%; left: 16%; width: 25%; max-width: 264px;
+  transform: translate(-50%,-50%); gap: 11px; border-radius: 12px; min-height: 59px; background: #fff;
+  border: 1px solid #daddec; box-shadow: 0 2px 5px #4d51740b; padding: 9px 13px; text-align: left;
+}
+.lab-node:nth-child(2) { left: 48%; min-height: 72px; width: 26%; background: #f3f0ff; border-color: #c6b9fc }
+.lab-node:nth-child(n+3) { left: 84%; --ink-node: #088575; --base-node:#e3f8f3 }
+.lab-node:nth-child(3) { top: 17.62% }
+.lab-node:nth-child(4) { --ink-node: #9851b9; --base-node: #f7ecfc }
+.lab-node:nth-child(5) { top: 82.38%; --ink-node: #326edb; --base-node: #e8f1ff }
+.lab-node i { color: var(--ink-node); background: var(--base-node); border-radius: 9px; width: 33px; height: 33px; padding: 7px }
+.lab-node:nth-child(2) i { background: #6b50e7; color: white; width: 38px; height: 38px; padding: 8px }
+.lab-node.muted { border-style: dashed; color: var(--secondary) }
+.lab-node:hover { border-color: var(--ink-node) }
+.lab-node[aria-pressed=true] { border-color: var(--ink-node); box-shadow: 0 0 0 3px #7763df1c }
+.lab-node span { display: grid; gap: 3px; min-width: 0 }
+.lab-node strong, .lab-node small { text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.lab-node strong { font-size: 14px; font-weight: 600; letter-spacing: -.1px }
+.lab-node small { font-size: 12px; font-weight: 430; color: var(--secondary) }
+.lab-node.lit { background: var(--base-node) }
+.lab-detail { display: grid; grid-template-columns: 1fr 1fr; padding: 20px var(--inset) }
+.lab-detail article { padding-right: 22px; min-width: 0 }
+.lab-detail article + article { border-left: 1px solid var(--line); padding: 0 0 0 22px }
+.lab-detail h3 { font-size: 15px; margin: 0 0 10px; font-weight: 600; letter-spacing: -.2px; overflow-wrap: anywhere }
+.lab-detail article > div { color: var(--secondary); line-height: 1.48; font-size: 12.5px; -webkit-user-select: text }
+.lab-detail article > div > * { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; width: 100%; text-align: left;
+  padding: 6px 0; overflow-wrap: anywhere; border-bottom: 1px solid #f1f2f6 }
+.lab-detail strong { font-weight: 550; color: #3e4356 }
+.lab-detail button span { color: var(--primary) }
+.lab-detail button:hover span { text-decoration: underline }
+#sim-controls:not([hidden]) ~ .lab-detail #lab-events > div { grid-template-columns: 145px minmax(0,1fr) }
+#sim-controls:not([hidden]) ~ .lab-detail #lab-events > div:last-child strong { color: var(--primary) }
+#lab-info span { white-space: pre-line }
+@media (max-width:980px) {
+  .ai-panel .device-controls { gap: 7px }
+  .ai-panel .device-controls button, .ai-panel .device-controls select { font-size: 12px }
+  .ai-panel .device-controls .search { width: 113px }
+  .ai-panel .device-controls h2 { font-size: 15px }
+  .lab-node { padding: 8px; gap: 6px }
+  .lab-node i { width: 27px; height: 27px; padding: 5px }
+  .lab-node strong { font-size: 13px }
+  .lab-node small { font-size: 11px }
+  .lab-bar small { max-width: 230px; text-align: right }
+  .sim-options { gap: 9px }
+  .sim-options, .sim-options small { font-size: 11.5px }
+  .lab-detail article > div > * { grid-template-columns: 86px minmax(0,1fr) }
+}
+@media (prefers-reduced-motion:reduce) { #lab-edges .route { animation:none } }
+#local-model { max-width: 230px }
+#model-status { color: var(--secondary); font-size: 12.5px; margin: 0 var(--inset) 13px }
+#model-note { min-width: 0; flex: 1; color: var(--ink); border: 1px solid #dfe1eb; padding: 7px 10px; border-radius: 8px; font-size: 13px; -webkit-user-select: text }
+#model-note:focus { border-color: var(--purple) }
+#model-controls:not([hidden]) ~ .lab-detail #lab-events > div { display: flex; flex-direction: column; gap: 4px; white-space: pre-wrap }
+
+/* Shared playground pieces */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.lab-pill { font-size: 12px; font-weight: 600; color: #8a5a00; background: #fff4dc; border: 1px solid #f1d9a6; border-radius: 999px; padding: 3px 10px }
+.lab-check { gap: 6px; font-size: 12.5px; color: #48526b; cursor: pointer; white-space: nowrap }
+.lab-check input { appearance: checkbox; -webkit-appearance: checkbox; width: 14px; height: 14px; accent-color: var(--primary); cursor: pointer }
+.lab-check input:disabled, .lab-check:has(input:disabled) { opacity: .5; cursor: default }
+.lab-bar button:disabled, .segmented button:disabled { opacity: .45; cursor: default }
+#live-controls .search, #swarm-controls .search { width: clamp(130px,16vw,200px) }
+.lab-detail h3 { display: flex; align-items: center; gap: 12px }
+.lab-detail h3 .lab-check { margin-left: auto; font-weight: 500; font-size: 12px }
+
+/* Canvas used by the all-agents map and Swarm */
+#lab-canvas-wrap {
+  position: relative; height: clamp(300px,46vh,560px); margin: 0 var(--inset);
+  border: 1px solid #e4e6f1; background-color: #f8f9fd; border-radius: 13px;
+  background-image: radial-gradient(#dfe2ef .85px,transparent 1px); background-size: 16px 16px;
+}
+#lab-canvas { display: block; width: 100%; height: 100%; border-radius: 13px }
+#lab-canvas:focus-visible { outline: 2px solid #876cea; outline-offset: 2px }
+#lab-tooltip {
+  position: absolute; z-index: 2; pointer-events: none; display: grid; gap: 2px; max-width: 300px;
+  background: #191a29; color: #fff; font-size: 12px; line-height: 1.35; padding: 7px 10px; border-radius: 8px;
+  box-shadow: 0 6px 20px #1b174030;
+}
+#lab-tooltip span { color: #c9cbe0 }
+#lab-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; color: var(--secondary); padding: 20px }
+#lab-empty p { margin: 0; max-width: 420px; line-height: 1.5 }
+
+/* Legend */
+.lab-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px var(--inset) 0; font-size: 12px; color: var(--secondary) }
+.lab-legend:empty { display: none }
+.lab-legend > span { display: inline-flex; align-items: center; gap: 6px }
+.lab-legend .legend-note { color: var(--quiet) }
+.legend-chip { gap: 6px; border: 1px solid #e1e3ec; border-radius: 999px; padding: 3px 9px 3px 6px; font-size: 12px; color: #48526b; background: #fff }
+.legend-chip b { font-weight: 650; color: var(--ink); min-width: 1ch }
+.legend-chip:hover { border-color: #c9cbe0 }
+.legend-chip[aria-pressed=true] { border-color: var(--primary); box-shadow: 0 0 0 2px #6545e822 }
+.swatch { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--c, #9d91e7); border-radius: 2px; flex: none }
+.swatch.dashed { border-top-style: dashed }
+.swatch.ring { width: 12px; height: 12px; border: 2px solid #6545e880; border-radius: 50% }
+.swatch.card { width: 16px; height: 11px; border: 1.5px dashed #9aa0b2; border-radius: 3px }
+.legend-note .swatch { width: 9px; height: 9px; border: 0; border-radius: 50%; margin-left: 6px }
+
+/* Agent count, simulation and advanced controls */
+.count-control { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 550; color: #48526b }
+#swarm-count, #live-count { -webkit-appearance: auto; appearance: auto; width: clamp(90px,11vw,160px); accent-color: var(--primary) }
+#swarm-count-number, #live-count-number, #swarm-seed {
+  width: 58px; height: 30px; border: 1px solid #dfe1eb; border-radius: 7px; padding: 0 6px; font-size: 13px;
+  color: var(--ink); -webkit-user-select: text; background: #fff;
+}
+#swarm-seed { width: 92px }
+#swarm-count-number:focus, #live-count-number:focus, #swarm-seed:focus { border-color: var(--purple) }
+.presets button { padding-inline: 9px }
+.swarm-seed { gap: 8px; font-size: 12.5px; font-weight: 550; color: #48526b }
+.sim-badge { font-size: 11.5px; font-weight: 650; letter-spacing: .2px; color: #8a5a00; background: #fff4dc; border: 1px solid #f1d9a6; border-radius: 999px; padding: 3px 9px }
+.lab-advanced { background: #fafbfd; border-block: 1px solid var(--line); margin-bottom: 10px }
+.lab-advanced small { color: var(--secondary); font-size: 12px; max-width: 460px }
+[aria-expanded=true] { background: #f1eeff; border-color: #c6b9fc; color: var(--primary) }
+
+/* Plain-language status line */
+.lab-story {
+  display: flex; align-items: center; gap: 14px; margin: 2px var(--inset) 12px; padding: 10px 14px;
+  border: 1px solid #e6e3fb; background: linear-gradient(180deg,#faf9ff,#f5f3ff); border-radius: 12px;
+}
+.story-icon { width: 40px; height: 40px; flex: none }
+.story-icon svg { width: 40px; height: 40px }
+.story-text { display: grid; gap: 3px; min-width: 0; flex: 1 }
+.story-text strong { font-size: 14.5px; font-weight: 650; letter-spacing: -.2px }
+.story-text span { font-size: 12.5px; color: #4b5068; line-height: 1.45 }
+.story-action { flex: none; font-size: 12.5px; font-weight: 600; color: var(--primary); border: 1px solid #d5cdfb; background: #fff; border-radius: 8px; padding: 6px 11px }
+.story-action:hover { background: #f1eeff }
+.story-stats { display: flex; gap: 18px; flex: none }
+.story-stats > div { display: grid; gap: 2px; min-width: 92px }
+.story-stats small { font-size: 11px; color: var(--quiet); font-weight: 550 }
+.story-stats b { font-size: 15px; font-weight: 650; white-space: nowrap }
+.sm-bar { height: 4px; background: #e6e3f6; border-radius: 2px; margin-top: 3px; overflow: hidden }
+.sm-bar div { height: 100%; width: 0; background: var(--primary) }
+
+/* Start button over the simulation map */
+.swarm-start {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 1; gap: 10px;
+  padding: 14px 24px 14px 20px; border-radius: 999px; background: var(--primary); color: #fff;
+  font-size: 15px; font-weight: 650; box-shadow: 0 10px 30px #5534d540, 0 0 0 6px #ffffffcc;
+}
+.swarm-start:hover { background: #5534d5 }
+.swarm-start i { width: 18px; height: 18px }
+.empty-actions { display: flex; gap: 10px }
+
+/* Selected agent summary */
+.lab-detail #lab-info > .agent-card {
+  display: flex; align-items: center; gap: 12px; grid-template-columns: none; padding: 4px 0 12px;
+}
+.agent-card svg { width: 44px; height: 44px; flex: none }
+.agent-card div { display: grid; gap: 2px }
+.agent-card strong { font-size: 14px; color: var(--ink) }
+.agent-card span { color: #4b5068; font-size: 12.5px; white-space: normal }
+.swatch.arc { width: 14px; height: 7px; border: 2.5px solid #6545e899; border-top: 0; border-radius: 0 0 14px 14px }
+#lab-events > [data-type=fail] strong, #lab-events > [data-type=fail] span { color: #b8303d }
+#lab-events > [data-type=retry] span { color: #b84c1c }
+#lab-events > [data-type=recover] span, #lab-events > [data-type=done] span, #lab-events > [data-type=job] span { color: #157a57 }
+@media (max-width:980px) {
+  .story-stats { display: none }
+  .count-control > span:first-child { display: none }
+}

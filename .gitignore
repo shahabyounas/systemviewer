@@ -1,0 +1,10 @@
+/target/
+/dist/
+.DS_Store
+node_modules/
+*.log
+.env
+.env.*
+.claude/settings.local.json
+*.pem
+*.p12

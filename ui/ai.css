@@ -1,0 +1,86 @@
+main.ai-mode > section:not(#ai-view) { display: none }
+#ai-view {
+  grid-area: 2 / 1 / -1 / -1; min-height: 0; display: grid;
+  grid-template-rows: clamp(112px, 16vh, 147px) minmax(0, 1fr); gap: var(--gap);
+}
+.ai-overview { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center }
+.ai-overview > div { padding-inline: var(--inset); min-width: 0 }
+.ai-overview > div + div { border-left: 1px solid var(--line) }
+.ai-overview h2 { font-size: 14px; letter-spacing: -.14px; font-weight: 585 }
+.ai-overview h2 i { width: 18px; height: 18px }
+.ai-overview > div:first-child i { color: #13a38a }
+.ai-overview > div:nth-child(3) i { color: #4283dd }
+.ai-overview > div > div { display: flex; align-items: baseline; gap: 8px; margin: clamp(6px,1.25vh,12px) 0 5px }
+.ai-overview strong { font-size: clamp(22px,2.45vw,34px); font-weight: 630; letter-spacing: -.85px; white-space: nowrap }
+.ai-overview span, .ai-overview small { color: var(--secondary); font-size: 12.5px }
+.ai-overview small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#ai-spark { color: #4487e0; flex: 1; min-width: 0; max-width: 100px; margin-left: auto; height: 28px; align-self: center }
+.ai-panel { display: flex; min-height: 0; flex-direction: column; font-size: 13px }
+.ai-panel .device-controls .help { margin-left: -12px; padding: 3px }
+#ai-scroll { flex: 1; overflow: auto; overscroll-behavior: contain }
+.ai-grid { display: grid; grid-template-columns: minmax(0, 1fr) 15% 21% 10% 11% 16px; column-gap: 16px; align-items: center; padding: 0 var(--inset) }
+.ai-head { background: #f8f9fc; color: var(--secondary); font-weight: 540; font-size: 12px; position: sticky; top: 0; min-height: 37px; border-bottom: 1px solid var(--line); z-index: 1 }
+.ai-head span:nth-child(n+4), .ai-grid > b { text-align: right }
+.ai-grid > b { font-weight: 550 }
+.ai-group summary { cursor: pointer; list-style: none; min-height: clamp(63px, 8.5vh, 80px); border-bottom: 1px solid #edecf3 }
+.ai-group summary::-webkit-details-marker { display: none }
+.ai-group summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px }
+.ai-group summary:hover, .ai-group[open] summary { background: #fafaff }
+.ai-group .indicator { color: var(--secondary) }
+.ai-group[open] .indicator { transform: rotate(180deg) }
+.ai-group[data-kind=local] .identity > i { background: #e5f8f4; color: #0a9384 }
+.ai-group[data-kind=app] .identity > i { background: #ecf4ff; color: #367cda }
+.ai-group[data-kind=system] .identity > i { background: #f0f2f7; color: #677390 }
+.ai-state b, .ai-key { display: flex; align-items: center; gap: 7px }
+.ai-state b { color: var(--secondary); font-weight: 550 }
+.ai-state b::before, .ai-key::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b2b8c8 }
+.ai-state small { display: block; margin: 3px 0 0 14px; color: var(--secondary); font-size: 12px }
+[data-status=Active] .ai-state b { color: #087660 }
+[data-status=Active] .ai-state b::before { background: #15b595; box-shadow: 0 0 0 3px #e2f8f1 }
+[data-status=Recent] .ai-state b::before { background: #80a8df }
+.ai-timeline { display: flex; height: 29px; gap: 2px; align-items: center }
+.ai-timeline span { flex: 1; border-radius: 2px; height: 26%; background: var(--tint,#e0e3ed) }
+.ai-timeline span[data-signal=empty] { background: #edefF5; height: 14% }
+[data-signal=cpu] { --tint: #7757ed }
+[data-signal=network] { --tint: #4688ec }
+[data-signal=child] { --tint: #16ae94 }
+.ai-timeline span[data-signal=cpu] { height: 69% }
+.ai-timeline span[data-signal=network] { height: 83% }
+.ai-timeline span[data-signal=child] { height: 100% }
+.ai-breakdown { background: #f8f9fd; padding: 9px var(--inset) 13px; border-bottom: 1px solid var(--line); -webkit-user-select: text }
+.ai-line { display: grid; grid-template-columns: minmax(0,1fr) 7% 13% 13% 9% 11% 8% 10%; gap: 10px; font-size: 12px; align-items: center; min-height: 32px }
+.ai-line > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.ai-line > span:nth-child(n+5) { text-align: right }
+.ai-line > span:nth-child(4) { color: var(--tint,var(--secondary)); font-weight: 530 }
+.ai-labels { color: var(--secondary); font-weight: 510; border-bottom: 1px solid var(--line); margin-bottom: 2px }
+.ai-models { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding: 8px 0; font-weight: 530 }
+.ai-models > span + span { padding: 4px 7px; border-radius: 6px; background: #e0f7f1; color: #0b7362; overflow-wrap: anywhere }
+.ai-foot { display: flex; align-items: center; gap: 15px; min-height: 46px; border-top: 1px solid var(--line); padding: 0 var(--inset); font-size: 12px; color: var(--secondary) }
+.ai-key::before { border-radius: 2px; width: 9px; height: 9px; background: var(--tint) }
+@media (max-width: 980px) {
+  header nav.segmented button { padding-inline: 10px }
+  .toolbar { gap: 10px }
+  .ai-grid { column-gap: 10px; grid-template-columns: minmax(0, 1fr) 16% 18% 10% 12% 16px }
+  .ai-timeline { gap: 1px }
+  .ai-foot { font-size: 11px; gap: 11px }
+  .ai-line { gap: 5px; font-size: 11px }
+  .ai-overview small { font-size: 11.5px }
+  .ai-overview h2 { font-size: 13px; gap: 6px }
+  #ai-search { font-size: 12px }
+}
+@media (max-width: 880px) {
+  header { padding-left: 84px }
+  .in-browser header { padding-left: var(--inset) }
+  header nav.segmented button { padding-inline: 8px; font-size: 12px }
+  .toolbar { gap: 7px }
+  #status::after { display: none }
+  .brand { gap: 6px }
+  h1 { font-size: 17px }
+  .ai-overview > div { padding-inline: 12px }
+}
+@media (max-height: 755px) {
+  #ai-view { gap: 13px; grid-template-rows: 99px minmax(0,1fr) }
+  .ai-overview strong { font-size: 22px }
+  .ai-group summary { min-height: 59px }
+  .ai-foot { min-height: 37px }
+}

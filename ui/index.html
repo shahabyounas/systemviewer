@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'">
+  <title>System Viewer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="health.css">
+  <link rel="stylesheet" href="devices.css">
+  <link rel="stylesheet" href="ai.css">
+  <link rel="stylesheet" href="playground.css">
+  <script src="browser-bridge.js" defer></script>
+  <script src="metrics.js" defer></script>
+  <script src="health.js" defer></script>
+  <script src="guidance.js" defer></script>
+  <script src="devices.js" defer></script>
+  <script src="device-view.js" defer></script>
+  <script src="ai.js" defer></script>
+  <script src="swarm.js" defer></script>
+  <script src="graph-canvas.js" defer></script>
+  <script src="swarm-view.js" defer></script>
+  <script src="playground.js" defer></script>
+  <script src="ai-view.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="#ad9aff" d="M2 21 16 14 30 21Q31.5 22 30 23L17 30Q16 30.5 15 30L2 23Q.5 22 2 21"/>
+        <path fill="#886afa" d="M2 15 16 8 30 15Q31.5 16 30 17L17 24Q16 24.5 15 24L2 17Q.5 16 2 15"/>
+        <path fill="#6445ef" d="M2 9 15 2Q16 1.5 17 2L30 9Q31.5 10 30 11L17 18Q16 18.5 15 18L2 11Q.5 10 2 9"/>
+      </svg>
+      <h1>System Viewer</h1>
+    </div>
+    <nav class="segmented" aria-label="Dashboard">
+      <button id="overview" aria-pressed="true">Overview</button>
+      <button id="devices" aria-pressed="false">Devices</button>
+      <button id="ai" aria-pressed="false">AI Activity</button>
+    </nav>
+    <div class="toolbar">
+      <span id="status" role="status">Starting</span>
+      <label class="select-wrap interval"><i data-icon="timer"></i>
+        <select id="interval" aria-label="Refresh interval">
+          <option value="1000">Every 1s</option><option value="2000" selected>Every 2s</option><option value="5000">Every 5s</option>
+        </select><i data-icon="chevron"></i>
+      </label>
+      <button id="pause" class="outline"><i data-icon="pause"></i><span>Pause</span></button>
+      <button id="open-browser" class="outline desktop-only" title="Open this dashboard in your web browser on this Mac"><i data-icon="external"></i><span>Open in browser</span></button>
+    </div>
+  </header>
+
+  <main>
+    <button id="health" data-level="pending" aria-haspopup="dialog" disabled>
+      <i id="health-icon" data-icon="activity"></i>
+      <strong id="headline" aria-live="polite">Checking system health</strong>
+      <span id="more" hidden></span>
+      <span id="suggestion"></span>
+      <span class="spacer"></span>
+      <span class="action"><span id="health-action">View checks</span><i data-icon="forward"></i></span>
+    </button>
+    <section id="ai-view" aria-label="AI activity on this Mac" hidden>
+      <div class="ai-overview card">
+        <div>
+          <h2><i data-icon="terminal"></i>Agents running</h2>
+          <div><strong id="ai-runtimes">—</strong></div>
+          <small id="ai-count">Estimated local agents</small>
+        </div>
+        <div>
+          <h2><i data-icon="activity"></i>Active now</h2>
+          <div><strong id="ai-active">—</strong><span id="ai-total"></span></div>
+          <small id="ai-agents">Local activity</small>
+        </div>
+        <div>
+          <h2><i data-icon="cpu"></i>Agent CPU</h2>
+          <div><strong id="ai-cpu">—</strong><svg id="ai-spark" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none"></svg></div>
+          <small>100% equals one CPU core</small>
+        </div>
+        <div>
+          <h2><i data-icon="ram"></i>Agent memory</h2>
+          <div><strong id="ai-memory">—</strong></div>
+          <small id="ai-mem-caption">Across detected processes</small>
+        </div>
+      </div>
+      <div class="card ai-panel">
+        <div class="device-controls">
+          <h2 id="ai-heading">AI agents</h2>
+          <button class="help" data-info="ai" aria-label="How to read AI activity"><i data-icon="info"></i></button>
+          <span class="spacer"></span>
+          <label class="search"><i data-icon="search"></i><input id="ai-search" type="search" placeholder="Search or PID" aria-label="Search AI tools or process IDs"></label>
+          <label class="select-wrap outline">
+            <select id="ai-filter" aria-label="Filter AI processes">
+              <option value="all">All AI processes</option>
+              <option value="active">Active agents</option>
+              <option value="agent" selected>Agents</option>
+              <option value="local">Local runtimes</option>
+              <option value="app">AI apps</option>
+              <option value="system">System services</option>
+            </select><i data-icon="chevron"></i>
+          </label>
+          <button class="outline" id="track-open">+ Track process</button>
+          <button class="primary-action" id="lab-open"><i data-icon="network"></i>Playground</button>
+        </div>
+        <div id="ai-scroll">
+          <div class="ai-grid ai-head">
+            <span id="ai-first">Agent · PID</span><span>Activity</span><span>Last 60 seconds</span>
+            <span>CPU</span><span>Memory</span><span></span>
+          </div>
+          <div id="ai-list"></div>
+          <p id="ai-empty" class="device-empty" hidden></p>
+        </div>
+        <div class="ai-foot">
+          <span class="ai-key" data-signal="cpu">CPU</span>
+          <span class="ai-key" data-signal="network">Network</span>
+          <span class="ai-key" data-signal="child">Child process</span>
+          <span class="spacer"></span>
+          <span id="ai-scope">Local activity only. Cloud tasks may be invisible.</span>
+        </div>
+      </div>
+      <div id="playground" class="card" hidden>
+        <div class="lab-head">
+          <button class="outline" id="lab-close"><i data-icon="forward"></i>Back</button>
+          <h2>Agent playground</h2>
+          <span id="lab-paused" class="lab-pill" hidden>Paused · readings are not updating</span>
+          <div class="spacer"></div>
+          <div class="segmented" role="group" aria-label="Playground mode">
+            <button id="lab-live" aria-pressed="true" title="The AI agents running on this Mac">My agents</button>
+            <button id="lab-swarm" aria-pressed="false" title="Practice with 5 to 100 simulated agents">Simulation</button>
+            <button id="lab-sim" aria-pressed="false" title="A five-step scripted example">Guided demo</button>
+            <button id="lab-model" aria-pressed="false" title="Two roles using a loaded Ollama model">Local AI</button>
+          </div>
+        </div>
+        <div id="lab-scroll">
+          <div id="live-controls">
+            <div class="lab-bar">
+              <label class="search"><i data-icon="search"></i><input id="lab-search" type="search" placeholder="Find agent or PID" aria-label="Find an agent by name or process ID"></label>
+              <div class="count-control">
+                <span>Show</span>
+                <input type="range" id="live-count" min="5" max="100" step="1" value="25" aria-label="Most agents to show">
+                <input type="number" id="live-count-number" min="5" max="100" value="25" aria-label="Most agents to show, 5 to 100">
+              </div>
+              <div class="segmented presets" role="group" aria-label="Agent count presets" id="live-presets">
+                <button data-count="5">5</button><button data-count="10">10</button><button data-count="25">25</button><button data-count="50">50</button><button data-count="100">100</button>
+              </div>
+              <span class="spacer"></span>
+              <div class="segmented" role="group" aria-label="Map view">
+                <button id="lab-overview" aria-pressed="true">All agents</button>
+                <button id="lab-focus" aria-pressed="false" title="Parent, child processes and connections of the selected agent">Focus</button>
+              </div>
+              <button class="outline" id="live-more" aria-expanded="false" aria-controls="live-advanced">More</button>
+            </div>
+            <div id="live-advanced" class="lab-bar lab-advanced" hidden>
+              <button class="outline" id="lab-track">+ Track another process</button>
+              <label class="lab-check" title="Peer IP addresses can identify machines on your network. Keep them hidden while sharing your screen."><input type="checkbox" id="lab-addresses">Show IP addresses</label>
+              <span class="spacer"></span>
+              <small>Agents are recognised by program name. Track a custom agent, such as a Python or Node script, to add it.</small>
+            </div>
+          </div>
+          <div id="swarm-controls" hidden>
+            <div class="lab-bar">
+              <span class="sim-badge" title="These robots are scripted in this window. They are not agents running on your Mac.">Simulated</span>
+              <label class="select-wrap outline">
+                <select id="swarm-scenario" aria-label="What the simulated agents do"></select><i data-icon="chevron"></i>
+              </label>
+              <div class="count-control">
+                <input type="range" id="swarm-count" min="5" max="100" step="1" value="25" aria-label="Number of simulated agents">
+                <input type="number" id="swarm-count-number" min="5" max="100" value="25" aria-label="Number of simulated agents, 5 to 100">
+                <span>agents</span>
+              </div>
+              <div class="segmented presets" role="group" aria-label="Agent count presets" id="swarm-presets">
+                <button data-count="5">5</button><button data-count="10">10</button><button data-count="25">25</button><button data-count="50">50</button><button data-count="100">100</button>
+              </div>
+              <span class="spacer"></span>
+              <button class="primary-action" id="swarm-run">Run</button>
+              <button class="outline" id="swarm-reset" title="Start again from the beginning">Reset</button>
+              <button class="outline" id="swarm-more" aria-expanded="false" aria-controls="swarm-advanced">More</button>
+            </div>
+            <div id="swarm-advanced" class="lab-bar lab-advanced" hidden>
+              <button class="outline" id="swarm-step" title="Advance to the next message or event">Step</button>
+              <label class="select-wrap outline" title="Simulation speed">
+                <select id="swarm-speed" aria-label="Simulation speed">
+                  <option value="0.5">0.5× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option>
+                </select><i data-icon="chevron"></i>
+              </label>
+              <label class="select-wrap outline">
+                <select id="swarm-failures" aria-label="Random failures">
+                  <option value="0">No random failures</option><option value="0.02">Rare failures</option><option value="0.05">Frequent failures</option>
+                </select><i data-icon="chevron"></i>
+              </label>
+              <label class="lab-check"><input type="checkbox" id="swarm-tools" checked>Shared tools</label>
+              <label class="swarm-seed" title="The same seed replays the same run">Seed <input type="number" id="swarm-seed" min="1" max="999999999" value="1" aria-label="Random seed"></label>
+              <button class="outline" id="swarm-shuffle">New seed</button>
+              <span class="spacer"></span>
+              <label class="search"><i data-icon="search"></i><input id="swarm-search" type="search" placeholder="Find robot" aria-label="Find a simulated agent"></label>
+            </div>
+          </div>
+          <div id="sim-controls" hidden>
+            <div class="lab-bar">
+              <input type="text" id="sim-note" aria-label="Note to analyze" maxlength="240" value="Review the new dashboard. Check the memory chart and test the dashboard filters.">
+              <button class="primary-action" id="sim-run">Run</button>
+              <button class="outline" id="sim-back" title="Previous message">Back</button>
+              <button class="outline" id="sim-step" title="Next message">Step</button>
+              <button class="outline" id="sim-reset">Reset</button>
+              <label class="select-wrap outline" title="Playback speed">
+                <select id="sim-speed" aria-label="Playback speed">
+                  <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                </select><i data-icon="chevron"></i>
+              </label>
+            </div>
+            <div class="sim-options">
+              <label><input type="checkbox" checked id="sim-delegate">Delegate to reviewer</label>
+              <label><input type="checkbox" checked id="sim-tools">Text analysis</label>
+              <label><input type="checkbox" checked id="sim-api">Mock API</label>
+              <span class="spacer"></span><small>Scripted locally. No messages leave this Mac.</small>
+            </div>
+          </div>
+          <div id="model-controls" hidden>
+            <div class="lab-bar">
+              <label class="select-wrap outline">
+                <select id="local-model" aria-label="Loaded Ollama model"></select><i data-icon="chevron"></i>
+              </label>
+              <input type="text" id="model-note" maxlength="300" placeholder="Give the planner and reviewer a task" aria-label="Task for local AI">
+              <button class="primary-action" id="model-run">Send to Ollama</button>
+            </div>
+            <div id="model-status" role="status"></div>
+          </div>
+          <div id="lab-graph">
+            <svg id="lab-edges" aria-hidden="true"></svg>
+            <div id="lab-nodes"></div>
+          </div>
+          <div id="lab-story" class="lab-story" role="status" hidden>
+            <span id="lab-story-icon" class="story-icon" aria-hidden="true"></span>
+            <div class="story-text"><strong id="lab-story-title"></strong><span id="lab-story-text"></span></div>
+            <button id="lab-story-action" class="story-action" hidden></button>
+            <div id="lab-story-stats" class="story-stats"></div>
+          </div>
+          <div id="lab-canvas-wrap" hidden>
+            <canvas id="lab-canvas" tabindex="0" role="img"></canvas>
+            <button id="swarm-start" class="swarm-start" hidden><i data-icon="play"></i><span>Start simulation</span></button>
+            <div id="lab-tooltip" role="tooltip" hidden></div>
+            <div id="lab-empty" hidden>
+              <p><b>No AI agents are running on this Mac right now.</b><br>Start one, such as Claude Code or Codex in Terminal, and it appears here within a few seconds. A custom agent can be added with Track another process.</p>
+              <div class="empty-actions"><button class="outline" id="lab-empty-track">+ Track another process</button><button class="outline" id="lab-empty-swarm">Try the simulation</button></div>
+            </div>
+          </div>
+          <div id="lab-legend" class="lab-legend"></div>
+          <p id="lab-announce" class="visually-hidden" role="status" aria-live="polite"></p>
+          <div class="lab-detail">
+            <article>
+              <h3 id="lab-info-title"></h3>
+              <div id="lab-info"></div>
+            </article>
+            <article>
+              <h3><span id="lab-events-title"></span><label id="lab-log-filter" class="lab-check" hidden><input type="checkbox" id="lab-log-selected" checked>Selected agent only</label></h3>
+              <div id="lab-events"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <template id="ai-group">
+      <details class="ai-group">
+        <summary class="ai-grid">
+          <div class="identity"><i></i><div><strong></strong><small></small></div></div>
+          <div class="ai-state"><b></b><small></small></div>
+          <div class="ai-timeline" role="img"></div>
+          <b class="ai-cpu"></b><b class="ai-memory"></b><i class="indicator"></i>
+        </summary>
+        <div class="ai-breakdown"></div>
+      </details>
+    </template>
+    <section id="device-view" aria-label="Mac devices" hidden>
+      <div class="device-tabs" role="group" aria-label="Device category">
+        <button class="card" data-page="gpu" aria-pressed="true">
+          <span><i data-icon="gpu"></i>Graphics</span><strong>—</strong><small>GPU activity</small>
+        </button>
+        <button class="card" data-page="network" aria-pressed="false">
+          <span><i data-icon="wifi"></i>Network</span><strong>—</strong><small>Interfaces</small>
+        </button>
+        <button class="card" data-page="storage" aria-pressed="false">
+          <span><i data-icon="disk"></i>Storage</span><strong>—</strong><small>Disks and volumes</small>
+        </button>
+        <button class="card" data-page="hardware" aria-pressed="false">
+          <span><i data-icon="plug"></i>Hardware</span><strong>—</strong><small>System devices</small>
+        </button>
+      </div>
+      <div class="card device-panel">
+        <div class="device-controls">
+          <h2 id="device-title">Graphics processors</h2>
+          <label class="select-wrap outline" id="device-filter-wrap" hidden>
+            <select id="device-filter" aria-label="Filter devices"></select><i data-icon="chevron"></i>
+          </label>
+          <span class="spacer"></span>
+          <button class="outline" id="refresh-devices"><i data-icon="refresh"></i><span>Refresh</span></button>
+          <button class="outline" id="system-info">System Information<i data-icon="external"></i></button>
+        </div>
+        <div id="device-notice" role="status" hidden></div>
+        <div id="device-content"></div>
+      </div>
+    </section>
+    <section class="card metric" aria-labelledby="memory-heading">
+      <div class="title-line">
+        <h2 id="memory-heading"><i data-icon="ram"></i>Memory</h2>
+        <button class="help" data-info="memory" aria-label="How to read memory"><i data-icon="info"></i></button>
+        <span class="spacer"></span>
+        <button id="pressure" aria-haspopup="dialog" hidden></button>
+      </div>
+      <div class="reading"><strong id="used">—</strong><span class="out-of" id="total"></span><span class="badge" id="percent"></span></div>
+      <div class="visual" id="memory-map" role="img" aria-label="Memory usage by category"></div>
+      <div class="legend" id="memory-legend">
+        <div data-kind="apps"><span>App memory</span><b id="apps">—</b></div>
+        <div data-kind="wired"><span>Wired</span><b id="wired">—</b></div>
+        <div data-kind="compressed"><span>Compressed</span><b id="compressed">—</b></div>
+        <div data-kind="available"><span>Available</span><b id="available">—</b></div>
+      </div>
+    </section>
+
+    <section class="card metric" aria-labelledby="cpu-heading">
+      <div class="title-line">
+        <h2 id="cpu-heading"><i data-icon="cpu"></i>CPU usage</h2>
+        <button class="help" data-info="cpu" aria-label="How to read CPU usage"><i data-icon="info"></i></button>
+        <span class="spacer"></span>
+        <div class="segmented" role="group" aria-label="CPU view">
+          <button id="history" aria-pressed="true">History</button><button id="cores" aria-pressed="false">Cores</button>
+        </div>
+      </div>
+      <div class="reading">
+        <strong id="busy">—</strong><span class="out-of" id="core-count"></span>
+        <button id="mini-cores" aria-label="See usage for each CPU core" hidden></button>
+      </div>
+      <div class="visual" id="cpu-visual">
+        <div id="chart">
+          <svg role="img" aria-label="Recent CPU activity by user and system" id="plot"></svg>
+          <div id="cursor" hidden></div><div id="tooltip" hidden></div>
+        </div>
+        <div id="core-grid" hidden></div>
+      </div>
+      <div class="legend" id="cpu-legend">
+        <div data-kind="user"><span>User</span><b id="user">—</b></div>
+        <div data-kind="system"><span>System</span><b id="system">—</b></div>
+        <div data-kind="idle"><span>Idle</span><b id="idle">—</b></div>
+      </div>
+    </section>
+
+    <section class="card list-card" aria-label="Resource usage">
+      <div class="list-controls">
+        <div class="tabs" role="group" aria-label="Group by">
+          <button id="applications" aria-pressed="true">Applications</button>
+          <button id="processes" aria-pressed="false">Processes</button>
+        </div>
+        <span class="spacer"></span>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search" aria-label="Search apps or processes"></label>
+        <label class="select-wrap outline">
+          <select id="limit" aria-label="Number of results">
+            <option value="10">Top 10</option><option value="percent">Top 10%</option><option value="all">All</option>
+          </select><i data-icon="chevron"></i>
+        </label>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <colgroup><col><col class="id-col"><col class="cpu-col"><col class="mem-col"></colgroup>
+          <thead><tr>
+            <th><button data-sort="name">Name<i data-icon="arrow"></i></button></th>
+            <th><button data-sort="id"><span id="id-label">Processes</span><i data-icon="arrow"></i></button></th>
+            <th><button data-sort="cpu">CPU<i data-icon="arrow"></i></button></th>
+            <th><button data-sort="memory">Memory<i data-icon="arrow"></i></button></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" hidden>No matching results</div>
+      </div>
+    </section>
+
+    <section class="card machine" aria-label="System and kernel">
+      <div class="chip-panel">
+        <h2 id="chip">This Mac</h2>
+        <div id="configuration"></div>
+        <img src="chip.svg" alt="">
+      </div>
+      <dl>
+        <div><dt><i data-icon="monitor"></i>Operating system</dt><dd id="os">—</dd></div>
+        <div><dt><i data-icon="layers"></i>Kernel</dt><dd id="kernel">—</dd></div>
+        <div><dt><i data-icon="uptime"></i>Uptime</dt><dd id="uptime">—</dd></div>
+        <div><dt><i data-icon="list"></i>Processes</dt><dd id="count">—</dd></div>
+        <div><dt><i data-icon="activity"></i>Load average<button class="help" data-info="load" aria-label="How to read load average"><i data-icon="info"></i></button></dt><dd id="load">—</dd></div>
+        <div><dt><i data-icon="swap"></i>Swap used</dt><dd id="swap">—</dd></div>
+      </dl>
+    </section>
+  </main>
+  <div id="error" role="alert" hidden></div>
+  <dialog id="health-panel" aria-labelledby="health-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="health-title">System health</h2>
+        <p id="health-summary"></p>
+      </div>
+      <button class="close" aria-label="Close system health" autofocus><i data-icon="close"></i></button>
+    </div>
+    <div id="checks"></div>
+  </dialog>
+  <template id="check-template">
+    <details class="check">
+      <summary>
+        <i class="check-icon"></i>
+        <strong></strong>
+        <span class="reading-value"></span>
+        <i class="caret" data-icon="chevron"></i>
+      </summary>
+      <div class="check-body">
+        <p class="rule"></p>
+        <ol></ol>
+        <p class="prevention"><b>Prevention</b> <span></span></p>
+        <button class="investigate"><span></span><i data-icon="forward"></i></button>
+      </div>
+    </details>
+  </template>
+  <dialog id="track-dialog" aria-labelledby="track-title">
+    <div class="title-line"><h2 id="track-title">Track an agent process</h2><span class="spacer"></span>
+      <button class="close" aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <p>Pick a running process you recognize as an agent. This label lasts until the process exits or you close System Viewer.</p>
+    <input id="track-query" type="search" placeholder="Search executable or PID" aria-label="Find a process" autofocus>
+    <select size="6" id="track-pid" aria-label="Running processes"></select>
+    <input id="track-name" type="text" maxlength="40" placeholder="Agent name (optional)" aria-label="Agent name">
+    <div class="title-line"><span id="track-message" role="status"></span><span class="spacer"></span>
+      <button class="primary-action" id="track-add">Track agent</button></div>
+  </dialog>
+  <dialog id="explain" aria-labelledby="topic">
+    <div class="title-line"><h2 id="topic"></h2><span class="spacer"></span>
+      <button class="close" aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <div id="details"></div>
+  </dialog>
+</body>
+</html>
